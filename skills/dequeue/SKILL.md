@@ -8,6 +8,8 @@ argument-hint: "[slug]: blank pops the top item; 'list' just shows the queue"
 
 Take the top handoff off the queue, do its work, ack it when the work lands.
 
+Every `hd.sh` in this skill is enqueue's helper, `"${CLAUDE_SKILL_DIR}/../enqueue/scripts/hd.sh"`.
+
 **Pop means it leaves the queue now.** `hd.sh pop [slug]` moves the doc into `drafts/` at the pick, before you read a line of it, so no other session can take it and nothing has to earn its way out. Then DO its Next action. Why: under the old peek + ack, only a session that had verified 100% of the Done-when could pop, and on 2026-10-19 two sessions held shipped work for a phone check the owner never asked for ("so dumb").
 
 **Landed is done.** Once the work is on origin, `hd.sh ack <slug>`. A check you could not run is one line in the report, never a reason to keep the doc and never a question to the user: no "say done", no "look at it on your phone", no "say deploy and I'll pop". Their look, their word and a promotion come after the ack, not before it.

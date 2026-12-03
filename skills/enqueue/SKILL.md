@@ -6,6 +6,8 @@ argument-hint: "What the next session picks up. Optionally p0-p3 priority."
 
 # Enqueue
 
+Every `hd.sh` in this skill is `"${CLAUDE_SKILL_DIR}/scripts/hd.sh"`.
+
 **A doc is opened in `drafts/` when a thread is RAISED and appended to as the work happens, never reconstructed at the end.** A rebuild at close is a flush penalty paid at the session's most expensive point.
 
 **Only the user puts work in the queue.** You draft, they ask, `hd.sh promote` records their words. An item queued on your own judgement is the one nobody pops.
