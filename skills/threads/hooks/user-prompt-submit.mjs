@@ -11,6 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { load } from '../src/io.mjs';
 import { view } from '../src/session.mjs';
 import { summarize } from '../src/render.mjs';
+import { STAMP_DIR } from '../src/stamp.mjs';
 
 /** Read the hook's stdin JSON (Claude pipes {prompt, cwd, session_id, ...}); empty on TTY. */
 function readStdin() {
@@ -49,7 +50,7 @@ try {
     // injections the text was overwhelmingly repeat sends of unchanged state.
     // PreCompact deletes the stamp so the first turn after a compaction
     // re-emits, since by then the earlier copy is gone from context.
-    const stamp = join(homedir(), '.claude', '.threads-emitted', `${sid}`);
+    const stamp = join(STAMP_DIR, `${sid}`);
     let last = null;
     try {
       last = readFileSync(stamp, 'utf8');
@@ -59,7 +60,7 @@ try {
 
     if (line !== last) {
       try {
-        mkdirSync(join(homedir(), '.claude', '.threads-emitted'), { recursive: true });
+        mkdirSync(STAMP_DIR, { recursive: true });
         writeFileSync(stamp, line);
       } catch {
         // stamp is an optimisation, never a gate: emit even if it cannot persist

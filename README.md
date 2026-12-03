@@ -75,18 +75,19 @@ threads  capture "<name>" | switch "<q>" | bt | done [q] | snooze "<q>" [days] |
 ```
 /plugin marketplace add enkr1/claude-code-skills
 /plugin install enkr-skills@enkr-skills
-node ~/.claude/skills/threads/install.mjs   # wires the hook, then restart Claude Code
 ```
 
-> **Why the extra step:** plugin-defined hooks cannot inject context yet ([claude-code#12151](https://github.com/anthropics/claude-code/issues/12151)), so `install.mjs` adds the `UserPromptSubmit` hook to your `settings.json` (backed up, append-only, idempotent). To uninstall, delete that one hook block.
+Then restart Claude Code. The plugin wires threads' two hooks itself through `hooks/hooks.json`: `UserPromptSubmit` recalls this chat's open threads each turn, and `PreCompact` brings them back on the first turn after a compaction. Plugin hooks reach the model from Claude Code 2.1.326 ([claude-code#12151](https://github.com/anthropics/claude-code/issues/12151)).
+
+> **Linked or copied into `~/.claude/skills` instead?** Run `node ~/.claude/skills/threads/install.mjs` once: it adds the same two hooks to your `settings.json` (backed up, append-only, idempotent) and does nothing under a plugin install, so the hooks never run twice. To uninstall, delete those two hook blocks. If you ran it on a plugin install before 1.2.0, delete the threads hook it added, since the plugin now wires its own.
 
 ### Statusline (optional)
 
-threads ships a one-line "where am i" for the Claude Code statusline (`statusline/threads-statusline.mjs`). To show it, add this to your statusline script, passing the chat's `session_id`:
+threads ships a one-line "where am i" for the Claude Code statusline (`statusline/threads-statusline.mjs`). To show it, add this to your statusline script, passing the chat's `session_id`. The path is the plugin's marketplace copy, which keeps its place when the plugin updates (linked or copied into `~/.claude/skills`, use `~/.claude/skills/threads/statusline/threads-statusline.mjs`):
 
 ```bash
 SID=$(jq -r '.session_id // empty')
-TH=$(THREADS_SESSION="$SID" node ~/.claude/skills/threads/statusline/threads-statusline.mjs 2>/dev/null)
+TH=$(THREADS_SESSION="$SID" node ~/.claude/plugins/marketplaces/enkr-skills/skills/threads/statusline/threads-statusline.mjs 2>/dev/null)
 if [ -n "$TH" ] && [ "$TH" != "threads: idle" ]; then printf "\n%s" "$TH"; fi
 exit 0
 ```
