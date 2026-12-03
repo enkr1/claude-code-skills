@@ -59,5 +59,5 @@ Cut the release PR from integration to release (changelog → `Closes #N` collec
 - **Pre-flight hygiene** on PR title + body before creating: no em-dashes, no leaked team-member names / git-author names (use roles), only the configured `assignee` handle.
 
 ## On disk
-- `skills/pr/SKILL.md` — this skill. `config.json` (gitignored) — your project values; copy from `config.example.json`.
+- `skills/github-pr/SKILL.md`: this skill. `config.json` (gitignored) holds your project values; copy it from `config.example.json`.
 - Composes `simplify`, `comprehensive-review`, `commit`, and (if configured) a `github-issue` helper. **Degrade rule:** a missing composed dep → skip that phase with a note, never hard-fail the pipeline.

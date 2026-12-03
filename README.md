@@ -18,6 +18,9 @@ Skills I built for my own Claude Code workflow and kept reaching for. Sharing th
 | [**md2pdf**](skills/md2pdf/SKILL.md) | Markdown to clean, print-ready PDF via pandoc and headless Chromium (no LaTeX). Cross-browser, batch, with em-dash and page-count checks. |
 | [**github-issue**](skills/github-issue/SKILL.md) | Full issue lifecycle with org-native Type/Priority/Effort fields + a Project board: create/start/end set every field via `gh` + GraphQL (no `--type` gap). Credential-free (uses your own `gh auth`); copy `config.example.json` to your own `config.json`. |
 | [**github-pr**](skills/github-pr/SKILL.md) | One PR skill that reads your branch and auto-routes: a feature branch runs the finish pipeline (simplify → review → tests → verify → E2E → commit → PR → close issue) to your integration branch; the integration branch cuts a release PR to main. Every PR comes out identically shaped. Config-driven, credential-free; pairs with github-issue. |
+| [**bughunt**](skills/bughunt/SKILL.md) | One bug from issue number to PR: starts the issue, root-causes it, audits the whole bug class, then fixes, tests and verifies it on a running build before opening the PR to your integration branch. Chains github-issue, github-pr and comprehensive-review plus a root-cause skill such as superpowers' `systematic-debugging` instead of reimplementing them. Invocation-only: `/bughunt <issue#>`. |
+| [**enqueue**](skills/enqueue/SKILL.md) | Writes a handoff doc while the work is still happening (where you stood, what is half-applied, the one next action) and queues it for a later session only when you ask. Pairs with dequeue. Built around a local `hd.sh` queue helper that this repo does not include. |
+| [**dequeue**](skills/dequeue/SKILL.md) | Pops the top handoff in a fresh session and carries on from it, one item per run, and acks it only once the work is on origin. Pairs with enqueue and needs the same `hd.sh` helper. |
 
 ---
 
