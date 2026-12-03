@@ -55,9 +55,9 @@ When the work is on origin, or the user says it is done:
 
 Proof is the sha on origin, read this session (`git merge-base --is-ancestor`), plus the checks Done when names, run before the push. Unpushed work never acks. `rm` is never the ack, and `done/` is the undo.
 
-Report what landed (sha, which env you checked), one line on anything you could not check, and the remaining queue.
+Report against the doc's goal (its title and **Asked:**), not only its Done when: lead with done or not done, and while the goal is still blocked (a deploy pending, a suite red) say what blocks it and who holds it. Then what landed (sha, which env you checked) and one line on anything you could not check.
 
-**One pop per invocation.** After acking, show what's next in the queue and stop; chaining items uninvited is scope grab.
+**One pop per invocation.** After acking, stop: never suggest or print another item to dequeue, since he picks it (`/dequeue list` shows the queue) and an unprompted next slug reads as if this one were finished; chaining items uninvited is scope grab.
 
 **Ending with the work not on origin yet:** [references/ending-unfinished.md](references/ending-unfinished.md).
 
