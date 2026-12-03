@@ -17,7 +17,7 @@ BRANCH=$(git branch --show-current)
 
 Read `config.json` (fall back to `config.example.json` defaults for any missing key):
 `app_dir` (default `.`), `integration_branch` (default `dev`), `release_branch` (default `main`),
-`assignee`, `reviewer`, `verify.*` commands, `test_policy`, `i18n_locales`, `deploy.*`, `release.*`.
+`assignee`, `reviewer`, `close_sweep`, `verify.*` commands, `test_policy`, `i18n_locales`, `deploy.*`, `release.*`.
 
 **Route by branch:**
 
@@ -128,7 +128,7 @@ is on the PR after create/edit — eyeball it, same rule as `issue.py start`.
 Closes #<issue>
 ```
 
-**On `Closes #<issue>` here:** "closed" means "on `dev`", not "in prod" (decided 2026-09-24, reaffirmed 2026-09-29: `dev` is where all testing happens and an issue is a task ticket, not a dependency gate). GitHub only fires the keyword on the default branch, so a merge into `dev` does not close anything by itself. One project closes it with a sweep instead: `close-dev-merged.sh` runs on every SessionStart and closes each open issue named by `Closes|Fixes|Resolves #N` in a PR merged into `dev`, whoever merged it and wherever (2026-09-29, after hand-merged PRs #1535-#1537 left their issues open because Phase 8 only runs when this session merges). So write the keyword exactly (`Closes #N`, no backticks or line break before `#N`), use `Refs #N` for partial work that must stay open, and split a blocked backend half into its own backend-repo issue rather than holding the frontend issue open. RELEASE §B Step 2a still re-collects any stragglers.
+**On `Closes #<issue>` here:** "closed" means "on `dev`", not "in prod" (decided 2026-09-24, reaffirmed 2026-09-29: `dev` is where all testing happens and an issue is a task ticket, not a dependency gate). GitHub only fires the keyword on the default branch, so a merge into `dev` does not close anything by itself. When config sets `close_sweep`, a sweep closes it instead: that script, run by your own SessionStart hook, closes each open issue named by `Closes|Fixes|Resolves #N` in a PR merged into `dev`, whoever merged it and wherever (2026-09-29, after hand-merged PRs left their issues open because Phase 8 only runs when this session merges). So write the keyword exactly (`Closes #N`, no backticks or line break before `#N`), use `Refs #N` for partial work that must stay open, and split a blocked backend half into its own backend-repo issue rather than holding the frontend issue open. RELEASE §B Step 2a still re-collects any stragglers.
 
 **Tag `reviewed` (bright-green label) on the ISSUE** (and the PR). Reaching
 Phase 7 means Phases 1–6 (simplify → review → tests → verify → E2E) all passed,
@@ -148,7 +148,7 @@ Auto-skip if no linked issue. Else, **only when the user wants it merged** (this
 ```bash
 gh pr merge <N> --squash --delete-branch
 <issue_helper> end <issue>          # sets end/target date, verifies fields (if issue_helper set)
-gh issue close <issue> --comment "Shipped in PR #<N>. <pipeline table>"   # a SessionStart sweep, where a project has one, also catches merges done outside a session
+gh issue close <issue> --comment "Shipped in PR #<N>. <pipeline table>"   # with close_sweep set, the sweep also catches merges done outside a session
 git checkout <integration> && git pull && git branch -d "$BRANCH"
 ```
 
@@ -186,7 +186,7 @@ gh pr create --base <release_branch> --head <integration_branch> \
 Body: summary · what's-new grouped by theme (with `#issue` refs) · stats table · collapsible full commit list grouped by type (`feat`/`fix`/`fix(security)`/`style`/`refactor`/`revert`/`docs`) with 7-char SHAs · **`Closes #N` lines for every shipped open issue (see Step 2a)** · **Release Regression Gate sign-off** (see Step 2b) · **expiring-scaffolding list** (see Step 2c). **No AI-signature trailer.**
 
 ## Step 2a — Collect closing issues (MANDATORY — this is where dev-line issues actually close)
-GitHub only auto-closes an issue when a `Closes #N` keyword lands on the **default branch** (`release_branch`). Feature→integration PRs carry `Closes #N`, and in a project with a SessionStart sweep (`close-dev-merged.sh`), that sweep already closed those at dev-merge, since closed = on `dev`. This step is the backstop for anything the sweep missed (older than its 14-day window, or a project without a sweep): the release PR body lists `Closes #N` for every issue in the range that is still OPEN. Do not rely on the per-commit `Closes` or the `#issue` refs in the what's-new section (refs alone don't close).
+GitHub only auto-closes an issue when a `Closes #N` keyword lands on the **default branch** (`release_branch`). Feature→integration PRs carry `Closes #N`, and where config sets `close_sweep`, that sweep already closed those at dev-merge, since closed = on `dev`. This step is the backstop for anything the sweep missed (older than its window, or a project without a sweep): the release PR body lists `Closes #N` for every issue in the range that is still OPEN. Do not rely on the per-commit `Closes` or the `#issue` refs in the what's-new section (refs alone don't close).
 
 Build the list mechanically, never by eyeballing subjects (a `(#N)` in a subject is often a **PR** number, not an issue). Harvest from **two** sources and union them — the branch name is the reliable one, commit prose is the backfill:
 

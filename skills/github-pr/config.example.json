@@ -6,6 +6,7 @@
   "assignee": "YOUR_GH_HANDLE",
   "reviewer": null,
   "issue_helper": null,
+  "close_sweep": null,
   "verify": {
     "_comment": "Commands run in app_dir. {file} is substituted for single-file test runs. Omit any to auto-detect from package.json scripts.",
     "typecheck": "npx tsc --noEmit",
