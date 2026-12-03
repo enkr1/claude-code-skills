@@ -14,7 +14,11 @@ Nothing ahead → ABORT ("release is up to date with integration").
 - **`auto`** — CI generates release notes; **skip the manual changelog step entirely** (do NOT hand-write one). Proceed to Step 2.
 - **`manual`** — append an entry to `release.changelog_path`, grouped by type (✨ Features / 🐛 Fixes / 🔒 Security / 🎨 Improvements / ⏪ Reverts / 📊 Stats), then commit + push it to integration:
   ```bash
-  git add <changelog_path> && git commit -m "📝 docs(changelog): <summary>" && git push origin <integration>
+  git add <changelog_path> && git commit -m "📝 docs(changelog): <summary>"
+  ```
+  Then push in its own Bash call, because a PreToolUse push guard judges the repo before the command runs and cannot see a commit made earlier in the same command:
+  ```bash
+  git push origin <integration>
   ```
 - **`none`** — no changelog.
 
