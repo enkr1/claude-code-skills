@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.13.1",
   "description": "threads: an ADHD-friendly branching task-tree for Claude Code (auto-capture, every-turn reinjection, priority queue, no dropped balls).",
   "scripts": {
     "test": "vitest run",
