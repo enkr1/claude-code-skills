@@ -77,7 +77,7 @@ threads  capture "<name>" | switch "<q>" | bt | done [q] | snooze "<q>" [days] |
 /plugin install enkr-skills@enkr-skills
 ```
 
-Then restart Claude Code. The plugin wires threads' two hooks itself through `hooks/hooks.json`: `UserPromptSubmit` recalls this chat's open threads each turn, and `PreCompact` brings them back on the first turn after a compaction. Plugin hooks reach the model from Claude Code 2.1.326 ([claude-code#12151](https://github.com/anthropics/claude-code/issues/12151)).
+Then restart Claude Code. The plugin wires threads' two hooks itself through `hooks/hooks.json`: `UserPromptSubmit` recalls this chat's open threads each turn, and `PreCompact` brings them back on the first turn after a compaction. Plugin hooks reach the model from Claude Code 2.1.326 ([claude-code#12151](https://github.com/anthropics/claude-code/issues/12151)), so on an older version use the linked install below.
 
 > **Linked or copied into `~/.claude/skills` instead?** Run `node ~/.claude/skills/threads/install.mjs` once: it adds the same two hooks to your `settings.json` (backed up, append-only, idempotent) and does nothing under a plugin install, so the hooks never run twice. To uninstall, delete those two hook blocks. If you ran it on a plugin install before 1.2.0, delete the threads hook it added, since the plugin now wires its own.
 
