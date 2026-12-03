@@ -14,8 +14,8 @@
 
 ## Thin Decisions or Why
 
-The discussion is still on disk, so read it back off the doc's `**Source session:**` instead of guessing or re-asking the user:
+The discussion is still on disk, so read it back off the doc's `**Source session:**` instead of guessing or re-asking the user, with `<skill-dir>` the base directory this skill loaded from:
 
 ```bash
-jq -rn -f ~/.claude/skills/enqueue/asks.jq ~/.claude/projects/*/<source-session>.jsonl
+jq -rn -f <skill-dir>/../enqueue/asks.jq ~/.claude/projects/*/<source-session>.jsonl
 ```

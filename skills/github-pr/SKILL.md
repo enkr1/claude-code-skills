@@ -11,7 +11,7 @@ One skill, two pipelines, selected by the branch you're on. No credentials: auth
 
 ```bash
 # Config lives next to this skill (copy config.example.json → config.json).
-CFG="$(dirname "$0")/config.json"   # or the skill dir; read every value with a default fallback
+CFG="${CLAUDE_SKILL_DIR}/config.json"   # read every value with a default fallback
 BRANCH=$(git branch --show-current)
 ```
 

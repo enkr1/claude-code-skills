@@ -10,8 +10,8 @@ description: GitHub issue lifecycle management for any GitHub project (org-nativ
 ## Quick Reference
 
 ```bash
-# Shorthand (add to shell config if desired)
-alias issue='python3 ~/.claude/skills/github-issue/scripts/issue.py'
+# Shorthand for the commands below
+alias issue='python3 "${CLAUDE_SKILL_DIR}/scripts/issue.py"'
 
 # Commands
 issue status $ISSUE    # Check current field status
@@ -128,7 +128,7 @@ Rules:
 ### 2b. Run START Workflow
 
 ```bash
-python3 ~/.claude/skills/github-issue/scripts/issue.py start $ISSUE
+python3 "${CLAUDE_SKILL_DIR}/scripts/issue.py" start $ISSUE
 ```
 
 **What happens:**
@@ -209,7 +209,7 @@ Add comments with phase tags when:
 When you discover a bug/task while working on another issue:
 
 ```bash
-python3 ~/.claude/skills/github-issue/scripts/issue.py create \
+python3 "${CLAUDE_SKILL_DIR}/scripts/issue.py" create \
   --title "[Type]: description" \
   --body "**Found while working on #<PARENT>**
 
@@ -249,7 +249,7 @@ Add wrap-up comment with:
 ### 4c. Run END Workflow
 
 ```bash
-python3 ~/.claude/skills/github-issue/scripts/issue.py end $ISSUE
+python3 "${CLAUDE_SKILL_DIR}/scripts/issue.py" end $ISSUE
 ```
 
 **What happens:**

@@ -12,7 +12,7 @@ A persistent, branching task tree so neither you nor the user loses track of wor
 Run the CLI with node:
 
 ```
-node ~/.claude/skills/threads/bin/threads.mjs <command>
+node "${CLAUDE_SKILL_DIR}/bin/threads.mjs" <command>
 ```
 
 ## The discipline (no dropped balls)

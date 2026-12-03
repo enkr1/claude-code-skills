@@ -18,7 +18,7 @@ Take the top handoff off the queue, do its work, ack it when the work lands.
 
 `~/.claude/handoffs/` is the queue, no index file. A pending item is `p<N>-<yyyymmddhhmm>-<slug>.md` at the top level, `p0` (drop-everything) through `p3` (backlog), sorted lexically: lower p first, oldest first within a priority. `drafts/` holds docs nobody asked to queue and docs a session popped; `done/` holds acked and expired ones and is never resumed from.
 
-`~/.claude/skills/enqueue/scripts/hd.sh list` prints it: first line is the top, no output means empty, and empty means say so and stop.
+`"${CLAUDE_SKILL_DIR}/../enqueue/scripts/hd.sh" list` prints it: first line is the top, no output means empty, and empty means say so and stop.
 
 **Before you pop**, reconcile (ack docs whose State names a pushed sha on origin) and triage (cap 20, no `p3`): [references/triage.md](references/triage.md).
 
@@ -48,7 +48,7 @@ Read the doc top to bottom, then follow its own contract:
 When the work is on origin, or the user says it is done:
 
 ```bash
-~/.claude/skills/enqueue/scripts/hd.sh ack <slug>
+"${CLAUDE_SKILL_DIR}/../enqueue/scripts/hd.sh" ack <slug>
 ```
 
 **Every bullet under Open questions and Still open is disposed of first**, marked in place as `DONE`, `MOVED <slug | docs/feature-<name>.md | todo file>` or `DROPPED <reason>`; a question whose built default shipped is `DONE (default kept)`. With a `docs/feature-*.md` pointer, ack also needs a `**Sweep:**` line and refuses on any stale status line in docs/; its message says how to clear it.

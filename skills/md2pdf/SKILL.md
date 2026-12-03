@@ -8,11 +8,8 @@ description: Convert a Markdown file into a clean, print-ready PDF. Use whenever
 **Run the bundled script. Do NOT hand-type a pandoc/Chrome command each time.**
 
 ```bash
-"$HOME/.claude/skills/md2pdf/scripts/md2pdf.sh" <input.md> [output.pdf]
+"${CLAUDE_SKILL_DIR}/scripts/md2pdf.sh" <input.md> [output.pdf]
 ```
-
-(If invoked as a plugin, the same script is at
-`"${CLAUDE_PLUGIN_ROOT}/skills/md2pdf/scripts/md2pdf.sh"`.)
 
 ## Usage
 

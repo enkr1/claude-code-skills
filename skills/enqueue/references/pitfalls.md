@@ -58,10 +58,10 @@ The rest earns its keep when the work is tangled or a previous handoff on this t
 **Every close, no exceptions.** The old gate ("only when the doc was not maintained write-through") was self-assessed, and the session that had lost a thread was exactly the session that judged itself fine. Misses cluster past 200k context, where recall is weakest, so read the session's own messages back off disk rather than recalling them:
 
 ```bash
-jq -rn -f ~/.claude/skills/enqueue/asks.jq ~/.claude/projects/*/<session-id>.jsonl
+jq -rn -f <skill-dir>/asks.jq ~/.claude/projects/*/<session-id>.jsonl
 ```
 
-`-n` is required, and the script errors without it rather than printing a partial inventory that reads like a complete one. The session id is the last path segment of the scratchpad directory named in the system prompt. Output is deduped and in order; harness lines (system reminders, task notifications, compact-summary injections, teammate messages) are already stripped, and a user message over 4000 characters is truncated with a `…[+N chars]` marker rather than dropped, because dropping one is how an ask goes missing. One line is one message, and a single message routinely carries several separate asks, so work at the level of the ask rather than the line.
+`<skill-dir>` is the base directory this skill loaded from. `-n` is required, and the script errors without it rather than printing a partial inventory that reads like a complete one. The session id is the last path segment of the scratchpad directory named in the system prompt. Output is deduped and in order; harness lines (system reminders, task notifications, compact-summary injections, teammate messages) are already stripped, and a user message over 4000 characters is truncated with a `…[+N chars]` marker rather than dropped, because dropping one is how an ask goes missing. One line is one message, and a single message routinely carries several separate asks, so work at the level of the ask rather than the line.
 
 **Dispose of every ask out loud**, one ASCII marker each, the same three `hd.sh ack` enforces on the doc's own open bullets:
 

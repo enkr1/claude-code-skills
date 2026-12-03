@@ -22,7 +22,7 @@ argument-hint: "What the next session picks up. Optionally p0-p3 priority."
 
 ```bash
 mkdir -p ~/.claude/handoffs/drafts
-cp ~/.claude/skills/enqueue/references/template.md \
+cp "${CLAUDE_SKILL_DIR}/references/template.md" \
    ~/.claude/handoffs/drafts/p2-$(date +%Y%m%d%H%M)-<slug>.md
 ```
 
@@ -33,7 +33,7 @@ A draft idle for 72 hours expires into `done/` on its own. Work further out than
 ## QUEUE, only on the user's ask
 
 ```bash
-~/.claude/skills/enqueue/scripts/hd.sh promote <slug> '<their words, verbatim>'
+"${CLAUDE_SKILL_DIR}/scripts/hd.sh" promote <slug> '<their words, verbatim>'
 ```
 
 The only way in. It refuses unless those words appear in a message the user typed (or an AskUserQuestion answer), and refuses at the 20-item cap with the list for them to cut from. Offering is fine; promoting without their words is not. A doc copied straight into the queue is moved back to `drafts/` by the Stop hook, which says so.
@@ -43,7 +43,7 @@ The only way in. It refuses unless those words appear in a message the user type
 The moment a fact is verified, a decision is made, an approach is ruled out, or your own work makes an earlier line FALSE (append to that same section, leading with `SUPERSEDES`):
 
 ```bash
-~/.claude/skills/enqueue/scripts/hd.sh <slug> state 'migration applied locally, NOT on staging, checked local dev only'
+"${CLAUDE_SKILL_DIR}/scripts/hd.sh" <slug> state 'migration applied locally, NOT on staging, checked local dev only'
 ```
 
 Sections: `decision` `state` `deadend` `question` `pointer` `why` `next` `preflight`. The script fails closed on an unknown or ambiguous slug, and never creates a doc.
@@ -84,4 +84,4 @@ No preamble, no summary, no pasted sections.
 - `p0` drop-everything, `p1` urgent, `p2` normal, `p3` backlog. Default `p2` silently unless the user hinted at urgency.
 - **Re-opening an unfinished item keeps the original filename**, so a rewrite never resets its queue position.
 
-Template: `references/template.md` · Pitfalls, the ask inventory, the full checklist: `references/pitfalls.md` · Why the relay is shaped this way: `~/.claude/docs/handoff-relay.md`
+Template: `references/template.md` · Pitfalls, the ask inventory, the full checklist: `references/pitfalls.md`

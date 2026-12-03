@@ -19,7 +19,7 @@ Cover at minimum the artifact the next action operates on.
 
 **`**Branch:** <name>` on its own line whenever the work has a branch.** It is the only link from a merged branch back to this doc, and the `worktrees` finishing step greps the queue for it to ack the doc when the branch lands. Without it, the session that finishes the work never learns a doc is waiting: three merged items sat queued as pending on 2026-09-10 for exactly this.
 
-**`**Source session:** <id>` on its own line, always.** It is the only link back to the discussion the doc came out of, and the successor reads it with `jq -rn -f ~/.claude/skills/enqueue/asks.jq` when Decisions or Why turn out thin. The id is the last path segment of the scratchpad directory named in the system prompt.
+**`**Source session:** <id>` on its own line, always.** It is the only link back to the discussion the doc came out of, and the successor reads it with enqueue's `asks.jq` when Decisions or Why turn out thin. The id is the last path segment of the scratchpad directory named in the system prompt.
 
 ## Next action
 
