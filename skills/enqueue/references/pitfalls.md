@@ -27,6 +27,8 @@
 
 **Copying what a file already holds.** Plans, diffs and issues are already durable. Link them. The handoff is only for what would otherwise be lost. The exception is acceptance criteria: when the next action is to check something, "correct" has to be stated, not linked.
 
+**A Preflight check that can never hit.** An "expect nothing" check passes just as silently when it is broken, so run it once against something it must catch before shipping it. Two that matched nothing on this Mac (2026-10-15): `git log --since=2026-10-15` with no time fills in the current clock time and skips that morning, so write `--since="2026-10-15 00:00"`; and macOS git's basic regex has no `\|`, so alternation needs `-E` with a bare `|`.
+
 **Ending without showing it.** The user cannot correct a document they have not seen, and after `/clear` it is too late.
 
 **Writing a specification into a handoff.** A handoff holds SESSION STATE: where you were standing, preflight, the branch, what is half-applied, the one next action. The test is whether the content survives the task finishing, so "the stamp already ran on prod" belongs here and "delivery starts a package, not payment" belongs in `docs/feature-<name>.md` with the handoff pointing at it.
