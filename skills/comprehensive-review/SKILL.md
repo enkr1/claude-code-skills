@@ -48,7 +48,7 @@ Blocking ship: <the 1-3 things, or "nothing">
 | Severity | Definition |
 |---|---|
 | Critical | security hole, data loss, crash |
-| Major | bug, perf regression, missing tests, untyped `any` |
+| Major | bug, perf regression, missing tests on logic that guards data, money, permissions or a contract, untyped `any` |
 | Minor | style, naming, small refactor |
 
 ## Principles

@@ -48,6 +48,10 @@
 
 ## Testing (Major)
 
+The owner runs tests only on his word: run none while reviewing, say plainly that tests were not run, and never ask for tests of markup, classNames, aria or layout.
+
+Only logic that guards data, money, permissions or a contract needs tests.
+
 - [ ] **Unit tests** for business logic
 - [ ] **Integration tests** for API endpoints
 - [ ] **Mock external services** — don't hit real APIs in tests

@@ -44,7 +44,7 @@ An **orchestrator**, not new logic. It sequences skills you already trust and ad
 - **Whole-repo sweep is opt-in** — if the class looks broad, say so and **ask** before fanning out (this is the scope-balloon risk). Fold confirmed siblings into the same fix.
 
 ### 4. Finish (delegate → github-pr, feature branch → dev)
-- Hand the working tree to the github-pr finish pipeline as-is: simplify → review (comprehensive-review) → tests (Phase 3, writes/extends the regression tests for the fixed class) → verify (Phase 4, incl. 4d env statement) → E2E (Phase 5, HARD gate for bugfixes: reproduce-broken then confirm-fixed on a real build).
+- Hand the working tree to the github-pr finish pipeline as-is: simplify → review (comprehensive-review) → tests (Phase 3: runs tests only if the owner said run tests, otherwise the typecheck and a plain statement that tests were not run; adds regression tests only for logic that guards data, money, permissions or a contract) → verify (Phase 4, incl. 4d env statement) → E2E (Phase 5, HARD gate for bugfixes: reproduce-broken then confirm-fixed on a real build).
 - **⛔ CHECKPOINT 2:** present the E2E before (broken) / after (fixed) evidence. **Stop. Wait for user confirm** before the PR is opened. Do not merge on plausibility.
 - Then let github-pr commit → open the PR to `dev` (with `Closes #<N>`, armed-not-fired) → run github-issue END.
 

@@ -76,7 +76,7 @@ What could go wrong and how to mitigate.
 ```
 
 ### 6. Test Plan
-How to verify the implementation works.
+How to verify the implementation works: the typecheck always, a manual check by the owner for UI, and tests only for logic that guards data, money, permissions or a contract (they run only when the owner says run tests).
 
 ```markdown
 ## Test Plan
@@ -117,7 +117,7 @@ Every design review must address:
 - [ ] **Auth/authz** — who can access this? How verified?
 - [ ] **Performance** — impact on P50 TTI ≤ 2.5s, API success ≥ 99.5%?
 - [ ] **Observability** — logging, metrics, error tracking in place?
-- [ ] **Tests required** — what must be tested before merge?
+- [ ] **Tests required** — which data, money, permission or contract logic needs a test (none for markup, classNames, aria or layout)?
 - [ ] **Security** — threat model if touching user data/auth?
 
 ---
