@@ -33,7 +33,7 @@ A draft idle for 72 hours expires into `done/` on its own. Work further out than
 ## QUEUE, only on the user's ask
 
 ```bash
-~/.claude/scripts/hd.sh promote <slug> '<their words, verbatim>'
+~/.claude/skills/enqueue/scripts/hd.sh promote <slug> '<their words, verbatim>'
 ```
 
 The only way in. It refuses unless those words appear in a message the user typed (or an AskUserQuestion answer), and refuses at the 20-item cap with the list for them to cut from. Offering is fine; promoting without their words is not. A doc copied straight into the queue is moved back to `drafts/` by the Stop hook, which says so.
@@ -43,7 +43,7 @@ The only way in. It refuses unless those words appear in a message the user type
 The moment a fact is verified, a decision is made, an approach is ruled out, or your own work makes an earlier line FALSE (append to that same section, leading with `SUPERSEDES`):
 
 ```bash
-~/.claude/scripts/hd.sh <slug> state 'migration applied locally, NOT on staging, checked local dev only'
+~/.claude/skills/enqueue/scripts/hd.sh <slug> state 'migration applied locally, NOT on staging, checked local dev only'
 ```
 
 Sections: `decision` `state` `deadend` `question` `pointer` `why` `next` `preflight`. The script fails closed on an unknown or ambiguous slug, and never creates a doc.
