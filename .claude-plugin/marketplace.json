@@ -8,7 +8,7 @@
     {
       "name": "enkr-skills",
       "description": "Community-driven Claude Code skills for developer workflows",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "source": "./"
     }
   ]
