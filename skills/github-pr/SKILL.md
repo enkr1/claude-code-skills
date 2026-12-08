@@ -52,7 +52,7 @@ Cut the release PR from integration to release (changelog → `Closes #N` collec
 
 - **Uniform PR fields, always:** gitmoji-first title, `--assignee`, `--label`, correct `--base`, `--reviewer` when configured. This is the whole point of one skill — every PR comes out identically shaped.
 - **No AI-signature trailer** in any commit or PR body (no `Co-Authored-By`, no "Generated with Claude Code").
-- **Run tests only when the owner said run tests**, then never the full suite locally unless `test_policy: full` (single file or defer to CI); otherwise typecheck and say plainly that tests were not run.
+- **Tests**: the change's own test files run red then green without asking; a wider run only when the owner said run tests, and never the full suite locally unless `test_policy: full` (single file or defer to CI). Say plainly which tests were not run.
 - **Stop at the open PR by default; the human is the merge gate.** Only merge/close (Phase 8 merge) when the user has said to, or the project's flow explicitly auto-merges feature PRs. Never merge a release PR.
 - **Bug-fix PRs must be reproduced-then-verified on a running build** (Phase 5 hard gate), never shipped on source plausibility.
 - **`git add <explicit paths>` only** — never `git add .`/`-a` (sweeps unrelated files).

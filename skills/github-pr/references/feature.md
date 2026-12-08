@@ -36,14 +36,14 @@ Critical/Major (incl. i18n/skeleton) → fix, re-review (max 2). Minor-only → 
 ## Phase 3 — Write tests (`--skip-tests`)
 Write tests only for changed logic that guards data, money, permissions or a contract; never for markup, classNames, aria, element presence or layout (a UI test that goes red because the UI changed on purpose is deleted, not fixed). For such a file (excluding `.test.`/`.spec.`): find its test counterpart; create if missing, extend if the changed function is uncovered. Read sibling tests first to match the project's patterns. Test **behavior** — happy path, edge cases (empty/null/boundary), error handling. **Mock shapes must match real API responses** (fake-passing tests are worse than none).
 
-**⚠️ Running tests: only when the owner said run tests.** Otherwise skip the run, rely on `verify.typecheck`, and say plainly in the PR body that tests were not run. When he did say it, respect `test_policy`:
+**⚠️ Running tests: the change's own new or changed test files run red then green without asking; any wider run only when the owner said run tests.** Otherwise rely on `verify.typecheck` and say plainly in the PR body which tests were not run. Respect `test_policy`:
 - `single-file-or-ci` (default): run **only the specific new/changed test file(s)** via `verify.test` with `{file}` substituted — **never** the whole suite locally (a large `vitest`/pool-workers suite melts RAM). If you can't isolate to a file, **defer to CI** and note it; don't run the full suite.
 - `full`: the project's suite is safe to run locally — run `verify.test` without `{file}`.
 
 Auto-skip when changes are purely config/docs/styles (no testable logic).
 
 ## Phase 4 — Verify (gate: all green)
-Run in `app_dir`, in parallel where possible: `verify.typecheck`, `verify.lint`, `verify.build`, and, only if the owner said run tests, (per `test_policy`) the single-file or CI-deferred test. Any fail → read error, fix, re-run failed check only (max 2 attempts, then STOP + surface).
+Run in `app_dir`, in parallel where possible: `verify.typecheck`, `verify.lint`, `verify.build`, and (per `test_policy`) the change's own test files plus any wider run the owner asked for. Any fail → read error, fix, re-run failed check only (max 2 attempts, then STOP + surface).
 - **4b. Security** — if `package.json`/lockfile changed: `npm audit --production`. Critical/High → **Major**, resolve or justify. Moderate/Low → note in PR body.
 - **4c. Bundle delta** — if build output jumps >10%, note in PR body (informational, not a gate).
 - **4d. Name the env you observed.** Before marking verify green, state which environment you checked (local dev / prod). A green `tsc`/`lint`/`build` is not observation. For non-`.tsx` changes that have a runtime surface (API route, script, backend logic, migration) and so skip Phase 5, actually exercise the changed path there (hit the endpoint, run the script) and report what you saw — never infer "works" from a clean build.
