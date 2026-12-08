@@ -76,7 +76,7 @@ What could go wrong and how to mitigate.
 ```
 
 ### 6. Test Plan
-How to verify the implementation works: the typecheck always, a manual check by the owner for UI, and tests only for logic that guards data, money, permissions or a contract (they run only when the owner says run tests).
+How to verify the implementation works: the typecheck always, a manual check by the owner for UI, and tests only for logic that guards data, money, permissions or a contract (the change's own test files run red then green; others only when the owner says run tests).
 
 ```markdown
 ## Test Plan
