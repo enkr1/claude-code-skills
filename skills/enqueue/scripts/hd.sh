@@ -19,7 +19,7 @@ usage: hd.sh <slug> <section> [--replace] <text...>
   If <text> carries its own **Done when:** line the old trailers go too, so the whole section is rewritten.
   ack: moves the doc to done/ once every bullet under ## Open questions and ## Still open starts with DONE, MOVED <target> or DROPPED <reason>; otherwise prints the unmarked bullets and exits 1.
   ack sweep: when the doc points at a docs/feature-*.md, it needs a **Sweep:** line, and ack refuses (exit 1) on any line in that repo's docs/ (superpowers/, user-research/, plans/ and dated files skipped) carrying a Sweep word or the feature slug within 100 chars of not built / unbuilt / not designed / deferred / refused / parked, or on a line headed by one; --swept passes the lines still true and logs to logs/swept.txt. The sweep fails closed: when find or awk exits non-zero on any docs file, ack names that path, shows the tool's error and refuses (exit 1), --swept or not, and awk runs under LC_ALL=C so the caller's locale cannot change the hits. A relative pointer resolves against HD_REPO, else the current git toplevel.
-  promote: the only way into the queue. Refuses unless the quote asks to queue (enqueue / enq / q it / queue this / handoff / later / tomorrow / 交接 / 明天 / 下次) and appears in a message the user typed (sent normally or mid-turn, or an AskUserQuestion answer) in a transcript from the last two days, and refuses at the 20-item cap. Records **Asked:** in the doc and the name in logs/admitted.txt.
+  promote: the only way into the queue. Refuses unless the quote asks to queue (enqueue / enq / q it / queue this / handoff / later / tomorrow / 交接 / 明天 / 下次, or a short yes such as 放, 好 or ok typed as the very next message after a question of Claude's that names the queue) and appears in a message the user typed (sent normally or mid-turn, or an AskUserQuestion answer) in a transcript from the last two days, and refuses at the 20-item cap. Records **Asked:** in the doc and the name in logs/admitted.txt.
   Done when gate: promote and any write carrying a **Done when:** line refuse one that names the owner (his answer, pick, look), a deploy, promotion or prod proof, or never says where the work lands (origin/<branch>, main, pushed); pop only prints the reason.
   pop: takes the head of the queue, or <slug>, off it into drafts/ at once (a fresh 72h idle clock, any legacy **Claimed:** line dropped), so no other session can pick it; the move is the lock. ack it once the work lands; unfinished, it expires from drafts/ unless the user's enq promotes it again. A <slug> already in drafts/ prints its path and exits 0.
   list: the queue in pick order, file names only; drafts/ and done/ are not the queue.
@@ -85,26 +85,46 @@ done_when_gate() {
   return 1
 }
 
-ASKED_JQ='
+JQ_TEXT='
 def txt: if type == "string" then . elif type == "array" then (map(select(.type == "text") | .text) | join("\n")) else "" end;
 def typed:
   if test("<command-name>") then
     ((capture("<command-name>(?<n>[^<]*)</command-name>") // {n: ""}).n) + " " + ((capture("<command-args>(?<a>[^<]*)</command-args>") // {a: ""}).a)
   elif startswith("<") or startswith("Another Claude session") then ""
   else . end;
+'
+ASKED_JQ="$JQ_TEXT"'
 def answered: if type == "array" then (map(select(.type == "tool_result") | .content | txt | select(startswith("The user answered") or startswith("Your questions have been answered"))) | join("\n")) else "" end;
 def queued: select(.type == "attachment" and .isSidechain != true and .attachment.type == "queued_command" and .attachment.commandMode == "prompt" and .attachment.humanTurn == true and .attachment.origin.kind == "human") | .attachment.prompt | txt | typed;
 first(inputs | ((select(.type == "user" and .isMeta != true and .isSidechain != true) | .message.content | ((txt | typed) + "\n" + answered)), queued) | select(contains($q))) | "hit"
+'
+REPLY_JQ="$JQ_TEXT"'
+def offer: test("队列|入队|enqueue|queue"; "i") and test("[?？]");
+def trim: gsub("^\\s+|\\s+$"; "");
+def human: (.type == "attachment" and .isSidechain != true and .attachment.type == "queued_command" and .attachment.commandMode == "prompt" and .attachment.humanTurn == true and .attachment.origin.kind == "human");
+reduce inputs as $e ({last: "", hit: false};
+  if .hit then .
+  elif ($e.type == "assistant" and $e.isSidechain != true) then (($e.message.content | txt) as $t | if $t == "" then . else .last = $t end)
+  elif ($e.type == "user" and $e.isMeta != true and $e.isSidechain != true) or ($e | human) then
+    ((if $e.type == "user" then $e.message.content else $e.attachment.prompt end) | txt | typed | trim) as $u
+    | if $u == "" then . elif $u == $q and (.last | offer) then .hit = true else .last = "" end
+  else . end)
+| if .hit then "hit" else "" end
 '
 
 if [ "${1:-}" = promote ]; then
   [ $# -eq 3 ] && [ -n "$3" ] || usage
   slug="$2"
   quote="$3"
+  asked_jq="$ASKED_JQ"
   if ! printf '%s' "$quote" | grep -qiE -- 'enqueue|(^|[^A-Za-z])enq([^A-Za-z]|$)|(^|[^A-Za-z])(q|queue) (it|this|that)([^A-Za-z]|$)|(^|[^A-Za-z])(handoff|tomorrow)|(^|[^A-Za-z])later([^A-Za-z]|$)|交接|明天|下次'; then
-    printf 'hd: refusing to promote: "%s" does not ask to queue anything\n' "$quote" >&2
-    printf 'hd: the words must carry enqueue, enq, q it / queue this, handoff, later, tomorrow, 交接, 明天 or 下次; to offer, ask with AskUserQuestion and put enqueue in the question\n' >&2
-    exit 1
+    if printf '%s' "$quote" | grep -qiE -- '^[[:space:]]*(放|放吧|放进去|入队|好|好的|行|可以|要|ok|okay|yes|y|yep|sure)[[:space:]]*[!！.。~]*[[:space:]]*$'; then
+      asked_jq="$REPLY_JQ"
+    else
+      printf 'hd: refusing to promote: "%s" does not ask to queue anything\n' "$quote" >&2
+      printf 'hd: the words must carry enqueue, enq, q it / queue this, handoff, later, tomorrow, 交接, 明天 or 下次, or be a short yes (放, 好, ok) sent right after a question that names the queue\n' >&2
+      exit 1
+    fi
   fi
   resolve_doc
   base="$(basename "$doc")"
@@ -125,7 +145,7 @@ if [ "${1:-}" = promote ]; then
   hit=""
   while IFS= read -r -d '' f; do
     grep -qF -- "$needle" "$f" || continue
-    if [ "$(jq -rn --arg q "$quote" "$ASKED_JQ" "$f")" = hit ]; then hit="$f"; break; fi
+    if [ "$(jq -rn --arg q "$quote" "$asked_jq" "$f")" = hit ]; then hit="$f"; break; fi
   done < <(find "$T" -name '*.jsonl' -not -path '*/subagents/*' -mtime -2 -print0)
   if [ -z "$hit" ]; then
     printf 'hd: refusing to promote %s: "%s" is not in any message the user typed in the last two days\n' "$base" "$quote" >&2

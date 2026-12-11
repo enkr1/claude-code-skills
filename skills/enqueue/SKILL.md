@@ -38,7 +38,7 @@ A draft idle 72 hours expires into `done/`; work further out goes in the repo's 
 "${CLAUDE_SKILL_DIR}/scripts/hd.sh" promote <slug> '<their words, verbatim>'
 ```
 
-The only way in. It refuses unless those words appear in a message the user typed (or an AskUserQuestion answer), and refuses at the 20-item cap with the list for them to cut from. Offer only by AskUserQuestion with "enqueue" in it: a prose offer ("放吗?") draws an answer the script refuses. The Stop hook returns a doc copied into the queue to `drafts/`.
+The only way in. It refuses unless those words appear in a message the user typed (or an AskUserQuestion answer), and refuses at the 20-item cap with the list for them to cut from. A short yes (放, 好, ok) sent right after your question naming the queue counts as their words. The Stop hook returns a doc copied into the queue to `drafts/`.
 
 ## APPEND, continuously
 
