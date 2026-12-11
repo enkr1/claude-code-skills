@@ -30,7 +30,7 @@ cp "${CLAUDE_SKILL_DIR}/references/template.md" \
 
 `<slug>` is 2-4 kebab-case words naming the task, not the session. Fill in `**Source session:**` in the same pass: it is the only link back to the discussion.
 
-A draft idle for 72 hours expires into `done/` on its own. Work further out than that is a Google Task.
+A draft idle 72 hours expires into `done/`; work further out goes in the repo's todo file.
 
 ## QUEUE, only on the user's ask
 
@@ -38,7 +38,7 @@ A draft idle for 72 hours expires into `done/` on its own. Work further out than
 "${CLAUDE_SKILL_DIR}/scripts/hd.sh" promote <slug> '<their words, verbatim>'
 ```
 
-The only way in. It refuses unless those words appear in a message the user typed (or an AskUserQuestion answer), and refuses at the 20-item cap with the list for them to cut from. Offering is fine; promoting without their words is not. A doc copied straight into the queue is moved back to `drafts/` by the Stop hook, which says so.
+The only way in. It refuses unless those words appear in a message the user typed (or an AskUserQuestion answer), and refuses at the 20-item cap with the list for them to cut from. Offer only by AskUserQuestion with "enqueue" in it: a prose offer ("放吗?") draws an answer the script refuses. The Stop hook returns a doc copied into the queue to `drafts/`.
 
 ## APPEND, continuously
 
