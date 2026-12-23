@@ -36,7 +36,7 @@ Critical/Major (incl. i18n/skeleton) → fix, re-review (max 2). Minor-only → 
 ## Phase 3 — Write tests (`--skip-tests`)
 Write tests only for changed logic that guards data, money, permissions or a contract; never for markup, classNames, aria, element presence or layout (a UI test that goes red because the UI changed on purpose is deleted, not fixed). For such a file (excluding `.test.`/`.spec.`): find its test counterpart; create if missing, extend if the changed function is uncovered. Read sibling tests first to match the project's patterns. Test **behavior** — happy path, edge cases (empty/null/boundary), error handling. **Mock shapes must match real API responses** (fake-passing tests are worse than none).
 
-**⚠️ Running tests: the change's own new or changed test files run red then green without asking; any wider run only when the owner said run tests.** Otherwise rely on `verify.typecheck` and say plainly in the PR body which tests were not run. Respect `test_policy`:
+**⚠️ Running tests: the change's own new or changed test files run red then green without asking, plus any other file the change could break; never the full suite locally.** Otherwise rely on `verify.typecheck` and say plainly in the PR body which tests were not run. Respect `test_policy`:
 - `single-file-or-ci` (default): run **only the specific new/changed test file(s)** via `verify.test` with `{file}` substituted — **never** the whole suite locally (a large `vitest`/pool-workers suite melts RAM). If you can't isolate to a file, **defer to CI** and note it; don't run the full suite.
 - `full`: the project's suite is safe to run locally — run `verify.test` without `{file}`.
 

@@ -78,7 +78,7 @@
 
 ## Testing (Major)
 
-The owner runs tests only on his word: run none while reviewing, say plainly that tests were not run, and never ask for tests of markup, classNames, aria or layout.
+Run the change's own test files when a finding needs proof, never the full suite; say plainly which tests were not run, and never ask for tests of markup, classNames, aria or layout.
 
 Only logic that guards data, money, permissions or a contract needs tests.
 
