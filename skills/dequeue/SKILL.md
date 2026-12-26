@@ -55,7 +55,7 @@ When the work is on origin, or the user says it is done:
 
 **Every bullet under Open questions and Still open is disposed of first**, marked in place as `DONE`, `MOVED <slug | docs/feature-<name>.md | todo file>` or `DROPPED <reason>`; a question whose built default shipped is `DONE (default kept)`. With a `docs/feature-*.md` pointer, ack also needs a `**Sweep:**` line and refuses on any stale status line in docs/; its message says how to clear it.
 
-Proof is the sha on origin, read this session (`git merge-base --is-ancestor`), plus the checks Done when names, run before the push. Unpushed work never acks. `rm` is never the ack, and `done/` is the undo.
+Proof is the sha on origin, read this session (`git merge-base --is-ancestor`), plus the checks Done when names, run before the push. Unpushed work never acks. **A `hold/` branch this work landed or replaced is deleted by you before the ack** (owner, 2026-12-26), since the sweep only sees landed commits and a replaced one never lands; ack refuses while one is left. `rm` is never the ack, and `done/` is the undo.
 
 Report against the doc's goal (its title and **Asked:**), not only its Done when: lead with done or not done, and while the goal is still blocked (a deploy pending, a suite red) say what blocks it and who holds it. Then what landed (sha, which env you checked) and one line on anything you could not check.
 

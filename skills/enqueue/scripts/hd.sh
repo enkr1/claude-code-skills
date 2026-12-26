@@ -18,6 +18,7 @@ usage: hd.sh <slug> <section> [--replace] <text...>
   --replace (next, preflight): write <text> verbatim as the section body, up to the first **Done when:** / **Authority:** / **Branch:** line or next ## heading.
   If <text> carries its own **Done when:** line the old trailers go too, so the whole section is rewritten.
   ack: moves the doc to done/ once every bullet under ## Open questions and ## Still open starts with DONE, MOVED <target> or DROPPED <reason>; otherwise prints the unmarked bullets and exits 1.
+  ack branches: every hold/ branch the doc names is deleted by then, or carries KEEP <branch> <reason>; otherwise lists them and exits 1.
   ack sweep: when the doc points at a docs/feature-*.md, it needs a **Sweep:** line, and ack refuses (exit 1) on any line in that repo's docs/ (superpowers/, user-research/, plans/ and dated files skipped) carrying a Sweep word or the feature slug within 100 chars of not built / unbuilt / not designed / deferred / refused / parked, or on a line headed by one; --swept passes the lines still true and logs to logs/swept.txt. The sweep fails closed: when find or awk exits non-zero on any docs file, ack names that path, shows the tool's error and refuses (exit 1), --swept or not, and awk runs under LC_ALL=C so the caller's locale cannot change the hits. A relative pointer resolves against HD_REPO, else the current git toplevel.
   promote: the only way into the queue. Refuses unless the quote asks to queue (enqueue / enq / q it / queue this / handoff / later / tomorrow / 交接 / 明天 / 下次, or a short yes such as 放, 好 or ok typed as the very next message after a question of Claude's that names the queue) and appears in a message the user typed (sent normally or mid-turn, or an AskUserQuestion answer) in a transcript from the last two days, and refuses at the 20-item cap. Records **Asked:** in the doc and the name in logs/admitted.txt.
   Done when gate: promote and any write carrying a **Done when:** line refuse one that names the owner (his answer, pick, look), a deploy, promotion or prod proof, or never says where the work lands (origin/<branch>, main, pushed); pop only prints the reason.
@@ -194,6 +195,16 @@ if [ "${1:-}" = ack ]; then
     printf 'hd: refusing to ack %s, these bullets are still open:\n' "$(basename "$doc")" >&2
     printf '%s\n' "$open" >&2
     printf 'hd: mark each in place as DONE, MOVED <slug | docs/feature-<name>.md | todo file> or DROPPED <reason>, then ack again\n' >&2
+    exit 1
+  fi
+  repo="${HD_REPO:-$(git rev-parse --show-toplevel 2>/dev/null || true)}"
+  left=""
+  for b in $(grep -oE 'hold/[A-Za-z0-9._-]*[A-Za-z0-9]' "$doc" | sort -u); do
+    if git -C "${repo:-.}" show-ref --verify --quiet "refs/heads/$b" && ! grep -qE "KEEP $b [^[:space:]]" "$doc"; then left="$left  $b"$'\n'; fi
+  done
+  if [ -n "$left" ]; then
+    printf 'hd: refusing to ack %s, these hold branches it names still exist:\n%s' "$(basename "$doc")" "$left" >&2
+    printf 'hd: landed or replaced by this work: git branch -D it yourself, never hand him the command; still wanted: write "KEEP <branch> <reason>" in the doc, then ack again\n' >&2
     exit 1
   fi
   feats="$(grep -oE '[~/]?[^[:space:]`()<>"]*docs/feature-[A-Za-z0-9_-]+\.md' "$doc" | sort -u || true)"
