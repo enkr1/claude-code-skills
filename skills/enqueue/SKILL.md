@@ -30,7 +30,7 @@ cp "${CLAUDE_SKILL_DIR}/references/template.md" \
 
 `<slug>` is 2-4 kebab-case words naming the task, not the session. Fill in `**Source session:**` in the same pass: it is the only link back to the discussion.
 
-A draft idle 72 hours expires into `done/`; work further out goes in the repo's todo file.
+A draft idle 72h expires to `done/` unless it names a live `hold/` branch; later work: the repo's todo file.
 
 ## QUEUE, only on the user's ask
 

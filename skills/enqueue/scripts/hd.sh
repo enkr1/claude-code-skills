@@ -13,11 +13,13 @@ usage: hd.sh <slug> <section> [--replace] <text...>
        hd.sh promote <slug> '<the user's ask, verbatim>'
        hd.sh pop [<slug>]
        hd.sh list
+       hd.sh branches <file>
   section: decision | state | deadend | question | pointer | next | why | preflight
   Appends "- <text>" to the end of that section of the handoff doc matching <slug>, whether it sits in the queue or in drafts/.
   --replace (next, preflight): write <text> verbatim as the section body, up to the first **Done when:** / **Authority:** / **Branch:** line or next ## heading.
   If <text> carries its own **Done when:** line the old trailers go too, so the whole section is rewritten.
   ack: moves the doc to done/ once every bullet under ## Open questions and ## Still open starts with DONE, MOVED <target> or DROPPED <reason>; otherwise prints the unmarked bullets and exits 1.
+  branches: prints the hold/ branches the doc names that still exist, in this repo or any repo it gives a path to; a draft holding one never expires.
   ack branches: every hold/ branch the doc names is deleted by then, or carries KEEP <branch> <reason>; otherwise lists them and exits 1.
   ack sweep: when the doc points at a docs/feature-*.md, it needs a **Sweep:** line, and ack refuses (exit 1) on any line in that repo's docs/ (superpowers/, user-research/, plans/ and dated files skipped) carrying a Sweep word or the feature slug within 100 chars of not built / unbuilt / not designed / deferred / refused / parked, or on a line headed by one; --swept passes the lines still true and logs to logs/swept.txt. The sweep fails closed: when find or awk exits non-zero on any docs file, ack names that path, shows the tool's error and refuses (exit 1), --swept or not, and awk runs under LC_ALL=C so the caller's locale cannot change the hits. A relative pointer resolves against HD_REPO, else the current git toplevel.
   promote: the only way into the queue. Refuses unless the quote asks to queue (enqueue / enq / q it / queue this / handoff / later / tomorrow / 交接 / 明天 / 下次, or a short yes such as 放, 好 or ok typed as the very next message after a question of Claude's that names the queue) and appears in a message the user typed (sent normally or mid-turn, or an AskUserQuestion answer) in a transcript from the last two days, and refuses at the 20-item cap. Records **Asked:** in the doc and the name in logs/admitted.txt.
@@ -65,6 +67,25 @@ sweep_failed() {
 DW_OWNER='(^|[^A-Za-z])(owner|he|him|his|the user)([^A-Za-z]|$)'
 DW_AFTER='deploy|promot|(^|[^A-Za-z])(on|in) prod([^A-Za-z]|$)|prod read'
 DW_LANDS='origin/|(^|[^A-Za-z])(main|pushed)([^A-Za-z]|$)'
+
+held_branches() {
+  local doc="$1" names repos b r
+  names="$(grep -oE 'hold/[A-Za-z0-9._-]*[A-Za-z0-9]' "$doc" | sort -u || true)"
+  [ -n "$names" ] || return 0
+  repos="$(
+    { if [ -n "${HD_REPO:-}" ]; then printf '%s\n' "$HD_REPO"; else pwd; { grep -oE '(~|/)[A-Za-z0-9_./-]+' "$doc" || true; } | sed -E "s#^~#$HOME#; s#[.]+\$##"; fi; } | sort -u |
+      while IFS= read -r r; do
+        [ -d "$r" ] || r="$(dirname "$r")"
+        [ ! -d "$r" ] || git -C "$r" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true
+      done | sort -u
+  )"
+  for b in $names; do
+    if grep -qE "KEEP $b [^[:space:]]" "$doc"; then continue; fi
+    while IFS= read -r r; do
+      if [ -n "$r" ] && git --git-dir "$r" show-ref --verify --quiet "refs/heads/$b"; then printf '%s\n' "$b"; break; fi
+    done <<< "$repos"
+  done
+}
 
 done_when_of() { printf '%s\n' "$1" | grep -m1 '^\*\*Done when:\*\*' || true; }
 
@@ -197,13 +218,9 @@ if [ "${1:-}" = ack ]; then
     printf 'hd: mark each in place as DONE, MOVED <slug | docs/feature-<name>.md | todo file> or DROPPED <reason>, then ack again\n' >&2
     exit 1
   fi
-  repo="${HD_REPO:-$(git rev-parse --show-toplevel 2>/dev/null || true)}"
-  left=""
-  for b in $(grep -oE 'hold/[A-Za-z0-9._-]*[A-Za-z0-9]' "$doc" | sort -u); do
-    if git -C "${repo:-.}" show-ref --verify --quiet "refs/heads/$b" && ! grep -qE "KEEP $b [^[:space:]]" "$doc"; then left="$left  $b"$'\n'; fi
-  done
+  left="$(held_branches "$doc" | sed 's/^/  /')"
   if [ -n "$left" ]; then
-    printf 'hd: refusing to ack %s, these hold branches it names still exist:\n%s' "$(basename "$doc")" "$left" >&2
+    printf 'hd: refusing to ack %s, these hold branches it names still exist:\n%s\n' "$(basename "$doc")" "$left" >&2
     printf 'hd: landed or replaced by this work: git branch -D it yourself, never hand him the command; still wanted: write "KEEP <branch> <reason>" in the doc, then ack again\n' >&2
     exit 1
   fi
@@ -331,6 +348,12 @@ if [ "${1:-}" = pop ]; then
   dw="$(done_when_of "$(cat "$doc")")"
   why="$(done_when_why "$dw")"
   [ -z "$why" ] || printf 'hd: its Done when %s, so it predates the landed rule: hold the work to landed, nothing more\n' "$why"
+  exit 0
+fi
+
+if [ "${1:-}" = branches ]; then
+  [ -f "${2:-}" ] || usage
+  held_branches "$2"
   exit 0
 fi
 
