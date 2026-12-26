@@ -62,7 +62,6 @@ Only logic that guards data, money, permissions or a contract needs tests.
 ## Code Quality (Minor)
 
 - [ ] **Type hints** — all functions typed (Python)
-- [ ] **Docstrings** — for public functions
 - [ ] **No print statements** — use proper logging
 - [ ] **No commented-out code** — delete it
 - [ ] **Constants** — no magic strings/numbers
