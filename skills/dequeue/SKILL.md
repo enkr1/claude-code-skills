@@ -18,7 +18,7 @@ Every `hd.sh` in this skill is enqueue's helper, `"${CLAUDE_SKILL_DIR}/../enqueu
 
 ## The queue
 
-`~/.claude/handoffs/` is the queue, no index file. A pending item is `p<N>-<yyyymmddhhmm>-<slug>.md` at the top level, `p0` (drop-everything) through `p3` (backlog), sorted lexically: lower p first, oldest first within a priority. `drafts/` holds docs nobody asked to queue and docs a session popped; `done/` holds acked and expired ones and is never resumed from.
+`~/.claude/handoffs/` is the queue, no index file. A pending item is `p<N>-<yyyymmddhhmm>-<slug>.md` at the top level, `p0` (drop-everything) to `p2` (normal), sorted lexically: lower p first, oldest first within a priority. `drafts/` holds docs nobody asked to queue and docs a session popped; `done/` holds acked and expired ones and is never resumed from.
 
 `"${CLAUDE_SKILL_DIR}/../enqueue/scripts/hd.sh" list` prints it: first line is the top, no output means empty, and empty means say so and stop.
 

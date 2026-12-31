@@ -54,7 +54,7 @@ Auto-skip if no `.tsx` changed. **🚨 HARD GATE for bug-fix PRs (gitmoji 🐛 /
 Use Chrome MCP directly: new tab → navigate to affected pages → `read_page` renders → `read_console_messages` (no errors) → `read_network_requests` (no 4xx/5xx) → `gif_creator` evidence. Failures → fix, re-run (max 2).
 
 ## Phase 6 — Commit
-Invoke the `commit` skill: gitmoji + conventional, single line, stage only relevant files, **no AI-signature trailer**. Nothing uncommitted → skip.
+Invoke the `commit` skill and follow it: a subject of 72 characters at most, a body with the context the diff cannot show, only relevant files staged, **no AI-signature trailer**. Nothing uncommitted → skip.
 
 ## Phase 7 — PR to integration
 ```bash

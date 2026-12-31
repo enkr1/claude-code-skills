@@ -1,7 +1,7 @@
 ---
 name: enqueue
 description: Draft a handoff doc as work happens, and queue it for a later session only when the user asks. Use when work looks like it will outlive the session (draft it), before /clear on a live task, or when the user says "enqueue", "handoff", "写个交接", "pick this up later", or "I'll continue tomorrow" (queue it). Paired with the dequeue skill, which pops and resumes queued items.
-argument-hint: "What the next session picks up. Optionally p0-p3 priority."
+argument-hint: "What the next session picks up. Optionally p0-p2 priority."
 ---
 
 # Enqueue
@@ -81,9 +81,9 @@ No preamble, no summary, no pasted sections.
 
 ## The queue
 
-**The top level IS the priority queue**, no index file, and minute-resolution timestamps make one lexical sort the whole queue. `drafts/` is not the queue; `done/` is the archive and the undo. `logs/admitted.txt` lists what was promoted.
+**The top level IS the priority queue**, no index file: minute-resolution timestamps make it one lexical sort. `drafts/` is not the queue; `done/` is the archive and the undo. `logs/admitted.txt` lists what was promoted.
 
-- `p0` drop-everything, `p1` urgent, `p2` normal, `p3` backlog. Default `p2` silently unless the user hinted at urgency.
+- `p0` drop-everything, `p1` urgent, `p2` normal (the silent default). Backlog goes to the owning repo's todo file, never here.
 - **Re-opening an unfinished item keeps the original filename**, so a rewrite never resets its queue position.
 
 Template: `references/template.md` · Pitfalls, the ask inventory, the full checklist: `references/pitfalls.md`
