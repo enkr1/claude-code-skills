@@ -106,9 +106,9 @@ render_one() {
     --metadata title="$(basename "${in%.*}")" -o "$html"
 
   # Try the modern headless flag first, fall back for older/newer Chrome.
-  "$BROWSER" --headless=new --disable-gpu --no-pdf-header-footer \
+  "$BROWSER" --headless=new --disable-gpu --disable-features=MacAppCodeSignClone --no-pdf-header-footer \
     --print-to-pdf="$out" "$html" >/dev/null 2>&1 \
-  || "$BROWSER" --headless --disable-gpu --no-pdf-header-footer \
+  || "$BROWSER" --headless --disable-gpu --disable-features=MacAppCodeSignClone --no-pdf-header-footer \
     --print-to-pdf="$out" "$html" >/dev/null 2>&1 \
   || { rm -f "$html"; echo "error: render failed for $in" >&2; return 1; }
   rm -f "$html"
